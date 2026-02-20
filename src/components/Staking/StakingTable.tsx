@@ -151,14 +151,16 @@ const StakingTable: FC<StakingTableProps> = ({
                   <Text color={textColor}>{unlockDate}</Text>
                 </Td>
                 <Td>
-                  <Link
-                    color="teal.500"
-                    href={`https://preprod.cardanoscan.io/transaction/${position.transaction_hash}`}
-                    isExternal
-                  >
-                    {position.transaction_hash.slice(0, 6)}...
-                    {position.transaction_hash.slice(-6)}
-                  </Link>
+                  <Tooltip label={position.transaction_hash} hasArrow placement="top">
+                    <Link
+                      color="teal.500"
+                      href={`https://preprod.cardanoscan.io/transaction/${position.transaction_hash}`}
+                      isExternal
+                    >
+                      {position.transaction_hash.slice(0, 6)}...
+                      {position.transaction_hash.slice(-6)}
+                    </Link>
+                  </Tooltip>
                 </Td>
                 <Td>
                   <Button

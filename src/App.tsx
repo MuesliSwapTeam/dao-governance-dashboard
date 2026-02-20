@@ -23,6 +23,7 @@ import ProposalDetailPage from "./pages/ProposalDetailPage"
 import MatchmakerListPage from "./pages/MatchmakerListPage"
 import MatchmakerDetailPage from "./pages/MatchmakerDetailPage"
 import BatcherDetailPage from "./pages/BatcherDetailPage"
+import DelegationPage from "./pages/DelegationPage"
 import MobileNotSupportedPage from "./components/MobileNotSupportedPage"
 
 declare global {
@@ -76,6 +77,7 @@ function App() {
               element={<BatcherDetailPage />} 
             />
             <Route path="/stake" element={<StakePage />} />
+            <Route path="/delegate" element={<DelegationPage />} />
             <Route path="/vault" element={<VaultPage />} />
             <Route path="/treasury" element={<TreasuryPage />} />
             <Route path="/proposals" element={<ProposalsListPage />} />

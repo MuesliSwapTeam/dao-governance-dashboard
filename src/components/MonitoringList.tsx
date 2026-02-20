@@ -13,7 +13,6 @@ import {
   Stat,
   StatLabel,
   StatNumber,
-  StatHelpText,
   Grid,
   Tooltip,
 } from "@chakra-ui/react"
@@ -42,10 +41,6 @@ const MonitoringList: React.FC<MonitoringListProps> = ({ monitoredBatchers }) =>
   const formatProfit = (profit: number) => {
     const adaValue = profit / 1_000_000
     return `${adaValue >= 0 ? '+' : ''}${formatNumber(adaValue, 2)} ADA`
-  }
-
-  const formatProcessingTime = (timeMs: number) => {
-    return `${(timeMs / 1000).toFixed(3)} s`
   }
 
   const getPerformanceColor = (status: string) => {
@@ -223,31 +218,6 @@ const MonitoringList: React.FC<MonitoringListProps> = ({ monitoredBatchers }) =>
                     </Box>
                   )}
 
-                  {/* Processing Time */}
-                  {enhancedData.avg_processing_time !== undefined && (
-                    <Box
-                      p="3"
-                      bg={useColorModeValue("orange.50", "orange.900")}
-                      borderRadius="lg"
-                      border={`1px solid ${useColorModeValue("orange.200", "orange.600")}`}
-                    >
-                      <Stat size="sm">
-                        <StatLabel fontSize="xs" color="gray.500" fontWeight="medium">
-                          AVG PROCESSING
-                        </StatLabel>
-                        <StatNumber fontSize="xl" color={textColor}>
-                          {formatProcessingTime(enhancedData.avg_processing_time)}
-                        </StatNumber>
-                        <StatHelpText fontSize="xs" mt="1">
-                          {enhancedData.avg_processing_time < 1000 
-                            ? "Fast" 
-                            : enhancedData.avg_processing_time < 5000 
-                            ? "Good" 
-                            : "Slow"}
-                        </StatHelpText>
-                      </Stat>
-                    </Box>
-                  )}
                 </Grid>
               ) : (
                 // Fallback for basic data
@@ -290,14 +260,18 @@ const MonitoringList: React.FC<MonitoringListProps> = ({ monitoredBatchers }) =>
                       >
                         BATCHER ADDRESS
                       </Text>
-                      <Text
-                        fontSize="sm"
-                        fontFamily="mono"
-                        color={textColor}
-                        fontWeight="medium"
-                      >
-                        {`${batcherAddress.slice(0, 12)}...${batcherAddress.slice(-12)}`}
-                      </Text>
+                      <Tooltip label={batcherAddress} hasArrow placement="top">
+                        <Text
+                          fontSize="sm"
+                          fontFamily="mono"
+                          color={textColor}
+                          fontWeight="medium"
+                          as="span"
+                          cursor="help"
+                        >
+                          {`${batcherAddress.slice(0, 12)}...${batcherAddress.slice(-12)}`}
+                        </Text>
+                      </Tooltip>
                     </Box>
 
                     <Flex align="center" gap="2">
@@ -385,14 +359,18 @@ const MonitoringList: React.FC<MonitoringListProps> = ({ monitoredBatchers }) =>
                         >
                           BATCHER ADDRESS {(batcher as BatcherMonitoringData).addresses.length > 1 ? `#${addressIndex + 1}` : ''}
                         </Text>
-                        <Text
-                          fontSize="sm"
-                          fontFamily="mono"
-                          color={textColor}
-                          fontWeight="medium"
-                        >
-                          {`${address.slice(0, 12)}...${address.slice(-12)}`}
-                        </Text>
+                        <Tooltip label={address} hasArrow placement="top">
+                          <Text
+                            fontSize="sm"
+                            fontFamily="mono"
+                            color={textColor}
+                            fontWeight="medium"
+                            as="span"
+                            cursor="help"
+                          >
+                            {`${address.slice(0, 12)}...${address.slice(-12)}`}
+                          </Text>
+                        </Tooltip>
                       </Box>
 
                       <Flex align="center" gap="2">

@@ -41,7 +41,7 @@ import taptoolsLogo from "../assets/taptools-favicon.png"
 import { useGetBatcherStatsQuery, useGetBatcherTransactionsQuery } from "../api/monitoringApi"
 import { formatNumber } from "../utils/numericHelpers"
 
-type SortColumn = 'tx_hash' | 'ada_profit' | 'non_ada_profit' | 'total_profit' | 'original'
+type SortColumn = 'tx_hash' | 'timestamp' | 'ada_profit' | 'non_ada_profit' | 'total_profit' | 'original'
 type SortDirection = 'asc' | 'desc'
 
 // Memoized Transaction Row Component for performance
@@ -51,8 +51,9 @@ const TransactionRow = React.memo<{
   onCopyHash: (hash: string) => void
   formatProfit: (profit: number) => string
   formatNonAdaProfit: (profit: number, otherAssets: Record<string, any>) => { display: string; fullAssets: string }
+  formatTimestamp: (timestamp: number) => string
   getProfitColor: (profit: number) => string
-}>(({ transaction, textColor, onCopyHash, formatProfit, formatNonAdaProfit, getProfitColor }) => {
+}>(({ transaction, textColor, onCopyHash, formatProfit, formatNonAdaProfit, formatTimestamp, getProfitColor }) => {
   const totalProfit = transaction.ada_profit + transaction.non_ada_profit
   const nonAdaDisplay = formatNonAdaProfit(transaction.non_ada_profit, transaction.other_assets)
 
@@ -69,6 +70,14 @@ const TransactionRow = React.memo<{
           title={transaction.tx_hash}
         >
           {`${transaction.tx_hash.slice(0, 8)}...${transaction.tx_hash.slice(-8)}`}
+        </Text>
+      </Td>
+      <Td>
+        <Text 
+          fontSize="sm"
+          color={textColor}
+        >
+          {formatTimestamp(transaction.timestamp)}
         </Text>
       </Td>
       <Td isNumeric>
@@ -188,10 +197,18 @@ const BatcherDetailPage: React.FC = () => {
   const buttonBg = useColorModeValue("accent.light", "accent.dark")
   const buttonHoverBg = useColorModeValue("accentPressed.light", "accentPressed.dark")
 
-  // Format processing time (convert from milliseconds to seconds)
-  const formatProcessingTime = (milliseconds: number) => {
-    const seconds = milliseconds / 1000
-    return `${seconds.toFixed(3)} s`
+  // Format timestamp to readable date/time
+  const formatTimestamp = (timestamp: number) => {
+    const date = new Date(timestamp * 1000) // Convert Unix timestamp to milliseconds
+    return date.toLocaleString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      timeZoneName: 'short'
+    })
   }
 
   // Format profit values
@@ -279,6 +296,10 @@ const BatcherDetailPage: React.FC = () => {
         case 'tx_hash':
           aValue = a.tx_hash
           bValue = b.tx_hash
+          break
+        case 'timestamp':
+          aValue = a.timestamp
+          bValue = b.timestamp
           break
         case 'ada_profit':
           aValue = a.ada_profit
@@ -533,18 +554,6 @@ const BatcherDetailPage: React.FC = () => {
             </CardBody>
           </Card>
 
-          {/* Processing Time */}
-          <Card>
-            <CardBody>
-              <Stat>
-                <StatLabel>Average Processing Time</StatLabel>
-                <StatNumber fontSize="2xl" color={textColor}>
-                  {formatProcessingTime(batcherStats.avg_processing_time)}
-                </StatNumber>
-                <StatHelpText>Per transaction</StatHelpText>
-              </Stat>
-            </CardBody>
-          </Card>
 
           {/* Performance Summary */}
           <Card>
@@ -608,6 +617,18 @@ const BatcherDetailPage: React.FC = () => {
                         </Flex>
                       </Th>
                       <Th 
+                        cursor="pointer" 
+                        onClick={() => handleSort('timestamp')}
+                        _hover={{ bg: useColorModeValue("gray.100", "gray.600") }}
+                        transition="background-color 0.2s"
+                        userSelect="none"
+                      >
+                        <Flex align="center" gap="1">
+                          Timestamp
+                          {getSortIcon('timestamp')}
+                        </Flex>
+                      </Th>
+                      <Th 
                         isNumeric 
                         cursor="pointer" 
                         onClick={() => handleSort('ada_profit')}
@@ -664,6 +685,14 @@ const BatcherDetailPage: React.FC = () => {
                               title={transaction.tx_hash}
                             >
                               {`${transaction.tx_hash.slice(0, 8)}...${transaction.tx_hash.slice(-8)}`}
+                            </Text>
+                          </Td>
+                          <Td>
+                            <Text 
+                              fontSize="sm"
+                              color={textColor}
+                            >
+                              {formatTimestamp(transaction.timestamp)}
                             </Text>
                           </Td>
                           <Td isNumeric>

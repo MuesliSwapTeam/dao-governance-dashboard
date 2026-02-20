@@ -38,7 +38,7 @@ const buildEndpoints = (builder: EndpointBuilder<any, any, any>) => ({
 export const monitoringApi = createApi({
   reducerPath: "monitoringApi",
   baseQuery: fetchBaseQuery({ 
-    baseUrl: "/api/monitoring/",
+    baseUrl: "https://dao-batcher-monitoring.muesliswap.com/",
   }),
   endpoints: (builder) => buildEndpoints(builder),
 })

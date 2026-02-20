@@ -13,6 +13,7 @@ export interface BatcherStats {
 
 export interface BatcherTransaction {
   tx_hash: string
+  timestamp: number
   ada_profit: number
   non_ada_profit: number
   other_assets: Record<string, any>

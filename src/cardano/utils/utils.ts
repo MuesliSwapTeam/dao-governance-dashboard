@@ -44,7 +44,7 @@ async function blockfrostRequest(endpoint: string) {
     "https://cardano-preprod.blockfrost.io/api/v0" + endpoint,
     {
       headers: {
-        project_id: "preprodjgdbXRrz6gH0hTST2Bx2C5bRqNKFq9ub",
+        project_id: "",
         "User-Agent": "muesliswap",
       },
       method: "GET",

@@ -102,14 +102,16 @@ const HistoryCard = ({
                   </Td>
                   <Td>{transaction.date}</Td>
                   <Td>
-                    <a
-                      href={`https://preprod.cardanoscan.io/transaction/${transaction.txHash}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {transaction.txHash.slice(0, 12)}...
-                      {transaction.txHash.slice(transaction.txHash.length - 3)}
-                    </a>
+                    <Tooltip label={transaction.txHash} hasArrow placement="top">
+                      <a
+                        href={`https://preprod.cardanoscan.io/transaction/${transaction.txHash}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {transaction.txHash.slice(0, 12)}...
+                        {transaction.txHash.slice(transaction.txHash.length - 3)}
+                      </a>
+                    </Tooltip>
                   </Td>
                   <Td>{transaction.reason}</Td>
                   <Td>

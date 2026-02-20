@@ -10,7 +10,9 @@ import {
   Button,
   useDisclosure,
   useColorModeValue,
+  Link as ChakraLink,
 } from "@chakra-ui/react"
+import { Link as RouterLink } from "react-router-dom"
 import LockTokensModal from "../components/Staking/LockTokensModal"
 import UnlockTokensModal from "../components/Staking/UnlockTokensModal"
 import StakingTable from "../components/Staking/StakingTable"
@@ -274,7 +276,10 @@ const Stake: FC = () => {
             </Heading>
             <Text fontSize="md">
               Here you can see your locked token positions which you can use to
-              participate in DAO votings.
+              participate in DAO votings. Don&apos;t want to vote yourself?{" "}
+              <ChakraLink as={RouterLink} to="/delegate" color="teal.500">
+                Delegate your voting power
+              </ChakraLink>
             </Text>
           </Box>
 

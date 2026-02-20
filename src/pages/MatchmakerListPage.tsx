@@ -18,6 +18,7 @@ import {
   Image as ChakraImage,
   Link as ChakraLink,
   useDisclosure,
+  Tooltip,
 } from "@chakra-ui/react"
 import { useMemo, useState } from "react"
 import { Link, useSearchParams } from "react-router-dom"
@@ -266,16 +267,24 @@ const MatchmakerList: React.FC<{ matchmakers: matchmakeryEntry[] }> = ({
                       >
                         BATCHER MAIN ADDRESS
                       </Text>
-                      <Text
-                        fontSize="sm"
-                        fontFamily="mono"
-                        color={textColor}
-                        fontWeight="medium"
+                      <Tooltip
+                        label={batcherAddress === "TO BE ADDED" ? undefined : batcherAddress}
+                        hasArrow
+                        placement="top"
                       >
-                        {batcherAddress === "TO BE ADDED"
-                          ? batcherAddress
-                          : `${batcherAddress.slice(0, 12)}...${batcherAddress.slice(-12)}`}
-                      </Text>
+                        <Text
+                          fontSize="sm"
+                          fontFamily="mono"
+                          color={textColor}
+                          fontWeight="medium"
+                          as="span"
+                          cursor={batcherAddress === "TO BE ADDED" ? "default" : "help"}
+                        >
+                          {batcherAddress === "TO BE ADDED"
+                            ? batcherAddress
+                            : `${batcherAddress.slice(0, 12)}...${batcherAddress.slice(-12)}`}
+                        </Text>
+                      </Tooltip>
                     </Box>
 
                     <Flex align="center" gap="2">

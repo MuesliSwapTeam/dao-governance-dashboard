@@ -7,6 +7,7 @@ import { treasuryApi } from "./api/treasuryApi"
 import { governanceApi } from "./api/governanceStateApi"
 import { vaultApi } from "./api/vaultApi"
 import { monitoringApi } from "./api/monitoringApi"
+import { delegationApi } from "./api/delegationApi"
 import constantsReducer from "./context/global/constantsSlice"
 
 export const store = configureStore({
@@ -19,6 +20,7 @@ export const store = configureStore({
     [governanceApi.reducerPath]: governanceApi.reducer,
     [vaultApi.reducerPath]: vaultApi.reducer,
     [monitoringApi.reducerPath]: monitoringApi.reducer,
+    [delegationApi.reducerPath]: delegationApi.reducer,
     constants: constantsReducer,
     // Add other reducers here if needed
   },
@@ -32,6 +34,7 @@ export const store = configureStore({
       governanceApi.middleware,
       vaultApi.middleware,
       monitoringApi.middleware,
+      delegationApi.middleware,
     ]),
 })
 
