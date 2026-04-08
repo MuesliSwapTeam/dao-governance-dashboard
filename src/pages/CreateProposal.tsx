@@ -1,10 +1,16 @@
 import { Flex, Button } from "@chakra-ui/react"
 import { IoArrowBack } from "react-icons/io5"
-import { Link } from "react-router-dom"
+import { Link, useSearchParams } from "react-router-dom"
 import ProposalForm from "../components/CreateProposal/ProposalForm"
 import { useColorModeValue } from "@chakra-ui/react"
 
 const CreateProposalPage = () => {
+  const [searchParams] = useSearchParams()
+  const daoNftAssetName = searchParams.get("dao") ?? ""
+  const backLink = daoNftAssetName
+    ? `/proposals?dao=${daoNftAssetName}`
+    : `/proposals`
+
   const buttonBg = useColorModeValue("accent.light", "accent.dark")
   const buttonHoverBg = useColorModeValue(
     "accentPressed.light",
@@ -17,7 +23,7 @@ const CreateProposalPage = () => {
       sx={{ textAlign: "start" }}
       rowGap={"1em"}
     >
-      <Link to={`/proposals`}>
+      <Link to={backLink}>
         <Button
           leftIcon={<IoArrowBack />}
           bg={buttonBg}
@@ -27,7 +33,7 @@ const CreateProposalPage = () => {
           Proposals
         </Button>
       </Link>
-      <ProposalForm />
+      <ProposalForm daoNftAssetName={daoNftAssetName} />
     </Flex>
   )
 }

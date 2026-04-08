@@ -24,6 +24,8 @@ import MatchmakerListPage from "./pages/MatchmakerListPage"
 import MatchmakerDetailPage from "./pages/MatchmakerDetailPage"
 import BatcherDetailPage from "./pages/BatcherDetailPage"
 import DelegationPage from "./pages/DelegationPage"
+import SubDaosPage from "./pages/SubDaosPage"
+import CreateSubDaoProposalPage from "./pages/CreateSubDaoProposalPage"
 import MobileNotSupportedPage from "./components/MobileNotSupportedPage"
 
 declare global {
@@ -86,6 +88,8 @@ function App() {
               path="/proposals/:authNft/:id"
               element={<ProposalDetailPage />}
             />
+            <Route path="/sub-daos" element={<SubDaosPage />} />
+            <Route path="/sub-daos/create" element={<CreateSubDaoProposalPage />} />
           </Routes>
         </Box>
         {/*<Footer />*/}

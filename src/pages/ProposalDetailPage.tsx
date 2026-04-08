@@ -27,6 +27,7 @@ import { IoArrowBack } from "react-icons/io5"
 import { TiDocument, TiKey, TiCog } from "react-icons/ti"
 import { FaDollarSign, FaThumbsUp } from "react-icons/fa"
 import { Proposal } from "../api/model/tally"
+import { getCreateSubDaoDisplayText } from "../utils/proposals"
 import VotesBarChart from "../components/VotesBarChart"
 import { formatNumber } from "../utils/numericHelpers"
 import ProposalBarChart from "../components/ProposalBarChart"
@@ -58,6 +59,8 @@ const getIconForType = (type: string) => {
     case "GovStateUpdate":
       return <TiDocument />
     case "LicenseRelease":
+    case "LicenseReleaseOrCreateSubDao":
+    case "CreateSubDao":
       return <TiKey />
     case "PoolUpgrade":
       return <TiCog />
@@ -232,6 +235,8 @@ const ProposalDetail: React.FC<{ proposal?: Proposal }> = ({ proposal }) => {
     return <Text color={textColor}>Proposal not found</Text>
   }
 
+  const displayText = getCreateSubDaoDisplayText(proposal)
+
   return (
     <Flex flexDir="row" gap="1em">
       <Box
@@ -243,7 +248,7 @@ const ProposalDetail: React.FC<{ proposal?: Proposal }> = ({ proposal }) => {
         maxW="70%"
       >
         <Flex mb={4} justify={"space-between"}>
-          <Heading color={textColor}>{proposal.title}</Heading>
+          <Heading color={textColor}>{displayText.title || `Proposal #${proposal.id}`}</Heading>
           <Tag
             my="auto"
             height={"min-content"}
@@ -254,7 +259,7 @@ const ProposalDetail: React.FC<{ proposal?: Proposal }> = ({ proposal }) => {
           </Tag>
         </Flex>
         <Text whiteSpace={"pre-line"} color={textColor}>
-          {proposal.description}
+          {displayText.description}
         </Text>
 
         {proposal.votes.map((v, idx) => (
@@ -268,7 +273,7 @@ const ProposalDetail: React.FC<{ proposal?: Proposal }> = ({ proposal }) => {
           >
             <Flex mb={4} justify={"space-between"}>
               <Heading size="md" color={textColor}>
-                <span style={{ fontWeight: "100" }}>{idx + 1}.</span> {v.title}
+                <span style={{ fontWeight: "100" }}>{idx + 1}.</span> {v.title || v.type}
               </Heading>
               <Tag my="auto" height="min-content" gap="8px">
                 {getIconForType(v.type)}
@@ -303,10 +308,10 @@ const ProposalDetail: React.FC<{ proposal?: Proposal }> = ({ proposal }) => {
           rowGap={2}
         >
           <Heading color={textColor}>Information</Heading>
-          <Text>{proposal.summary}</Text>
+          <Text>{displayText.summary}</Text>
           <Flex justify="space-between">
             <Text color={statusColor}>Creator</Text>
-            <Text>{proposal.creatorName}</Text>
+            <Text>{displayText.creatorName}</Text>
           </Flex>
           <Flex justify="space-between">
             <Text color={statusColor}>End Date</Text>

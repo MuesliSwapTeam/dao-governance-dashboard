@@ -1,8 +1,12 @@
 import {
+  Alert,
+  AlertIcon,
+  Badge,
   Box,
   Button,
   Flex,
   Heading,
+  HStack,
   Icon,
   Modal,
   ModalBody,
@@ -26,12 +30,16 @@ import {
   FaBalanceScale,
 } from "react-icons/fa"
 import { createTally } from "../../cardano/gov_state/base"
+import { createDaoTally } from "../../cardano/gov_state/sub_dao"
 import {
   getShortDescriptionPlaceholder,
   getDescriptionPlaceholder,
   getCleanProposalValues,
 } from "./utils"
-import { useLazyGetGovernanceStateQuery } from "../../api/governanceStateApi"
+import {
+  useLazyGetGovernanceStateQuery,
+  useGetGovernanceStateQuery,
+} from "../../api/governanceStateApi"
 import { Asset, Vote } from "../../api/model/tally"
 import useWalletContext from "../../context/wallet"
 import { Fragment } from "react/jsx-runtime"
@@ -180,7 +188,9 @@ const useValidationSchema = () => {
   )
 }
 
-const ProposalForm = () => {
+const ProposalForm: React.FC<{ daoNftAssetName?: string }> = ({
+  daoNftAssetName = "",
+}) => {
   const { isConnected } = useWalletContext()
   const detailBg = useColorModeValue("white", "gray.700")
   const textColor = useColorModeValue("gray.800", "white")
@@ -188,57 +198,86 @@ const ProposalForm = () => {
 
   const validationSchema = useValidationSchema()
   const [fetch, { isFetching }] = useLazyGetGovernanceStateQuery()
+  const { data: allDaos = [] } = useGetGovernanceStateQuery()
+
+  const isSubDao = !!daoNftAssetName
+  const targetDao = useMemo(
+    () => allDaos.find((d) => d.gov_nft.asset_name === daoNftAssetName),
+    [allDaos, daoNftAssetName],
+  )
+  const daoLabel = isSubDao
+    ? `Sub-DAO (…${daoNftAssetName.slice(-8)})`
+    : "Root DAO"
 
   const navigate = useNavigate()
   const { isOpen, onClose, onOpen } = useDisclosure()
 
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const [txHash, setTxHash] = useState("")
   const handleSubmit = async (values: any) => {
-    if (!isFetching) {
-      const result = await fetch()
-      console.log("result", result)
-      if (result.data && result.data.length) {
-        const cleanValues = getCleanProposalValues(
-          values.title,
-          values.creator,
-          "",
-          values.description,
-          values.shortDescription,
-          values.votes,
-        )
+    if (isFetching || isSubmitting) return
+    setIsSubmitting(true)
 
-        const govData = result.data[0]
-        console.log("creating tally")
-        const hash = await createTally(
-          govData.transaction_hash,
-          govData.output_index,
-          [
-            { unit: "lovelace", quantity: 3004110 },
-            {
-              unit: govData.gov_nft.policy_id + govData.gov_nft.asset_name,
-              quantity: 1,
-            },
-          ],
-          govData.min_quorum.toString(),
-          govData.min_winning_threshold,
-          govData.min_proposal_duration.toString(),
-          govData.latest_applied_proposal_id.toString(),
-          govData.last_proposal_id.toString(),
-          (
-            Number(Date.now()) +
-            2 * govData.min_proposal_duration +
-            12e4
-          ).toString(),
-          JSON.stringify(cleanValues, null, 2),
-          values.votes,
-        )
-        console.log("hash", hash)
-        // Open the success dialog, if a tx hash is present
+    try {
+      if (isSubDao) {
+        const hash = await createDaoTally({
+          govNftAssetName: daoNftAssetName,
+          title: values.title,
+          summary: values.shortDescription,
+          description: values.description,
+          creatorName: values.creator,
+          votes: values.votes,
+        })
         if (hash) {
           setTxHash(hash)
           onOpen()
         }
+      } else {
+        const result = await fetch()
+        if (result.data && result.data.length) {
+          const cleanValues = getCleanProposalValues(
+            values.title,
+            values.creator,
+            "",
+            values.description,
+            values.shortDescription,
+            values.votes,
+          )
+
+          const govData = result.data.find((d) => d.is_root_dao) ?? result.data[0]
+          const hash = await createTally(
+            govData.transaction_hash,
+            govData.output_index,
+            [
+              { unit: "lovelace", quantity: 3004110 },
+              {
+                unit: govData.gov_nft.policy_id + govData.gov_nft.asset_name,
+                quantity: 1,
+              },
+            ],
+            govData.min_quorum.toString(),
+            govData.min_winning_threshold,
+            govData.min_proposal_duration.toString(),
+            govData.latest_applied_proposal_id.toString(),
+            govData.last_proposal_id.toString(),
+            (
+              Number(Date.now()) +
+              2 * govData.min_proposal_duration +
+              12e4
+            ).toString(),
+            JSON.stringify(cleanValues, null, 2),
+            values.votes,
+          )
+          if (hash) {
+            setTxHash(hash)
+            onOpen()
+          }
+        }
       }
+    } catch (error) {
+      console.error("Proposal submission failed:", error)
+    } finally {
+      setIsSubmitting(false)
     }
   }
 
@@ -266,9 +305,32 @@ const ProposalForm = () => {
         </ol>
       </Box>
 
-      <Heading mb={4} color={textColor}>
-        New Proposal
-      </Heading>
+      <HStack mb={4} spacing={3} align="center">
+        <Heading color={textColor}>New Proposal</Heading>
+        <Badge
+          colorScheme={isSubDao ? "blue" : "purple"}
+          px={2}
+          py={1}
+          borderRadius="md"
+          fontSize="sm"
+        >
+          {daoLabel}
+        </Badge>
+      </HStack>
+
+      {isSubDao && targetDao && (
+        <Alert status="info" borderRadius="md">
+          <AlertIcon />
+          <Box>
+            <Text fontWeight="semibold">Creating proposal in {daoLabel}</Text>
+            <Text fontSize="sm">
+              Min Quorum: {targetDao.min_quorum.toLocaleString()} | Threshold:{" "}
+              {targetDao.min_winning_threshold} | Min Duration:{" "}
+              {Math.ceil(targetDao.min_proposal_duration / 1000 / 60)} min
+            </Text>
+          </Box>
+        </Alert>
+      )}
 
       <Formik
         initialValues={{
@@ -401,13 +463,9 @@ const ProposalForm = () => {
                   color="white"
                   _hover={{ bgGradient: "linear(to-r, teal.600, green.600)" }}
                   isDisabled={
-                    isFetching || values.votes.length <= 0 || !isConnected
+                    isFetching || isSubmitting || values.votes.length <= 0 || !isConnected
                   }
-                  // onClick={() => {
-                  //   if (Object.keys(errors).length > 0) {
-                  //     console.log('Errors preventing submission:', errors);
-                  //   }
-                  // }}
+                  isLoading={isSubmitting}
                 >
                   {isFetching ? "Loading..." : "Submit"}
                 </Button>
@@ -452,7 +510,16 @@ const ProposalForm = () => {
             >
               View on Cardanoscan
             </Button>
-            <Button variant="outline" onClick={() => navigate("/proposals")}>
+            <Button
+              variant="outline"
+              onClick={() =>
+                navigate(
+                  isSubDao
+                    ? `/proposals?dao=${daoNftAssetName}`
+                    : "/proposals",
+                )
+              }
+            >
               Go to All Proposals
             </Button>
           </ModalBody>

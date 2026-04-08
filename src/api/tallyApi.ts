@@ -12,6 +12,12 @@ interface GetTalliesParams {
   closed: boolean // Show closed tallies
 }
 
+interface GetTalliesByDaoParams {
+  gov_nft_asset_name: string
+  open?: boolean
+  closed?: boolean
+}
+
 interface GetTallyDetailParams {
   tally_auth_nft: string
   tally_proposal_id: string
@@ -144,6 +150,12 @@ const buildEndpoints = (
     transformResponse: (tallies: TallyResponse[]): Proposal[] =>
       tallies.map(transformTallyToProposal),
   }),
+  getTalliesByDao: builder.query<Proposal[], GetTalliesByDaoParams>({
+    query: ({ gov_nft_asset_name, open = true, closed = true }) =>
+      `/api/v1/tallies/by-dao?gov-nft-asset-name=${encodeURIComponent(gov_nft_asset_name)}&open=${open}&closed=${closed}`,
+    transformResponse: (tallies: TallyResponse[]): Proposal[] =>
+      tallies.map(transformMatchmakerTallyToProposal),
+  }),
   getMatchmakerTallies: builder.query<Proposal[], GetTalliesParams>({
     query: ({ open, closed }) =>
       `/api/v1/tallies/batcher-licenses?open=${open}&closed=${closed}`,
@@ -176,6 +188,7 @@ export const tallyApi = createApi({
 
 export const {
   useGetTalliesQuery,
+  useGetTalliesByDaoQuery,
   useGetTallyDetailQuery,
   useGetTallyVotesQuery,
   useGetMatchmakerTalliesQuery,

@@ -5,11 +5,16 @@ type LicenseResponse = {
   license_validity: number
 }
 
+type CreateSubDaoDetails = {
+  sub_dao_params: SubDaoParams
+  address: string
+}
+
 export type VoteResponse = {
   weight: number
   proposal: any // ? RawPlutusData.from_cbor().to_dict()
   proposal_type?: string // Optional since matchmaker tallies might not have this field
-  details?: LicenseResponse | any // Optional details field for additional vote information
+  details?: LicenseResponse | CreateSubDaoDetails | any // Optional details field for additional vote information
 
   title: string
   description: string
@@ -54,10 +59,23 @@ export type VoteArgsMap = {
 export type VoteType =
   | "GovStateUpdate"
   | "LicenseRelease"
+  | "LicenseReleaseOrCreateSubDao"
+  | "CreateSubDao"
   | "PoolUpgrade"
   | "FundPayout"
   | "Opinion"
   | "Reject"
+
+export type SubDaoParams = {
+  gov_state_nft: { policy_id: string; asset_name: string }
+  tally_address: string
+  governance_token: { policy_id: string; asset_name: string }
+  tally_auth_nft_policy: string
+  parent_gov_nft: { policy_id: string; asset_name: string }
+  min_quorum: number
+  min_winning_threshold: string
+  min_proposal_duration: number
+}
 export type VoteArgs<T extends VoteType> =
   | Readonly<T extends keyof VoteArgsMap ? VoteArgsMap[T] : Record<string, any>>
   | {}

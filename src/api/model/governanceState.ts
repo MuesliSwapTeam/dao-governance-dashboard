@@ -14,4 +14,9 @@ export interface GovernanceState {
   tally_auth_nft_policy: string
   staking_vote_nft_policy: string
   latest_applied_proposal_id: number
+  // Sub-DAO fields
+  parent_gov_nft: Token
+  parent_tally_auth_nft_policy: string
+  latest_applied_parent_proposal_id: number | null
+  is_root_dao: boolean
 }
