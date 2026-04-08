@@ -87,10 +87,6 @@ const CreateSubDaoProposalPage: React.FC = () => {
   const parentMinDurationMs =
     allDaos.find((d) => d.gov_nft.asset_name === parentNftName)?.min_proposal_duration ?? 0
   const durationMinutes = Math.ceil(Math.max(ONE_WEEK_MS, parentMinDurationMs) / 1000 / 60)
-  const [minQuorum, setMinQuorum] = useState("")
-  const [thresholdNum, setThresholdNum] = useState(1)
-  const [thresholdDen, setThresholdDen] = useState(4)
-  const [minProposalDuration, setMinProposalDuration] = useState("")
   const [title, setTitle] = useState("")
   const [description, setDescription] = useState("")
 
@@ -115,25 +111,6 @@ const CreateSubDaoProposalPage: React.FC = () => {
       setParentNftName(parentDaos[0].gov_nft.asset_name)
     }
   }, [parentDaos, parentNftName])
-
-  // Prefill governance params from the selected parent DAO
-  useEffect(() => {
-    if (!parentNftName) return
-    const parent = allDaos.find((d) => d.gov_nft.asset_name === parentNftName)
-    if (!parent) return
-
-    setMinQuorum(String(parent.min_quorum))
-    setMinProposalDuration(String(parent.min_proposal_duration))
-    const parts = parent.min_winning_threshold.split("/")
-    if (parts.length === 2) {
-      const num = parseInt(parts[0].trim(), 10)
-      const den = parseInt(parts[1].trim(), 10)
-      if (!isNaN(num) && !isNaN(den)) {
-        setThresholdNum(num)
-        setThresholdDen(den)
-      }
-    }
-  }, [parentNftName, allDaos])
 
   // Fetch UTxOs and pre-fill stake key when wallet connects
   useEffect(() => {
