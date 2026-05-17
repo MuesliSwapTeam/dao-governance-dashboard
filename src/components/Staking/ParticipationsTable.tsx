@@ -8,10 +8,9 @@ import {
   Td,
   Button,
   Text,
-  useColorModeValue,
   Link,
 } from "@chakra-ui/react"
-import { Link as RouterLink } from "react-router-dom"
+import { Link as RouterLink, useNavigate } from "react-router-dom"
 import { ExternalLinkIcon } from "@chakra-ui/icons"
 import {
   GOV_TOKEN_DECIMALS,
@@ -31,6 +30,7 @@ const ParticipationsTable: FC<ParticipationsTableProps> = ({
   stakingPosition,
   displayLockDate,
 }) => {
+  const navigate = useNavigate()
   const participations: Participation[] = stakingPosition.participations
 
   const handleRemoveVote = (participation: Participation) => {
@@ -50,8 +50,6 @@ const ParticipationsTable: FC<ParticipationsTableProps> = ({
       GOV_TOKEN_DECIMALS,
     )
   }
-
-  const disabledColor = useColorModeValue("grays.300.dark", "grays.600.dark")
 
   console.log(participations)
 
@@ -91,23 +89,22 @@ const ParticipationsTable: FC<ParticipationsTableProps> = ({
                 {p.end_time ? displayLockDate(unlockDate, true) : "No end date"}
               </Td>
               <Td>
-                <Button
-                  title={
-                    !isVoteActive
-                      ? "Proposal has ended. Votes can only be revoked for running proposals."
-                      : undefined
-                  }
-                  size="sm"
-                  isDisabled={!isVoteActive}
-                  _hover={{
-                    bg: !isVoteActive ? disabledColor : undefined,
-                  }}
-                  bg={!isVoteActive ? disabledColor : undefined}
-                  _disabled={{ cursor: "not-allowed" }}
-                  onClick={() => handleRemoveVote(p)}
-                >
-                  Revoke Vote
-                </Button>
+                {isVoteActive ? (
+                  <Button
+                    size="sm"
+                    onClick={() => handleRemoveVote(p)}
+                  >
+                    Revoke Vote
+                  </Button>
+                ) : (
+                  <Button
+                    size="sm"
+                    colorScheme="teal"
+                    onClick={() => navigate("/reputation")}
+                  >
+                    Claim Reputation
+                  </Button>
+                )}
               </Td>
             </Tr>
           )

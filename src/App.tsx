@@ -24,6 +24,7 @@ import MatchmakerListPage from "./pages/MatchmakerListPage"
 import MatchmakerDetailPage from "./pages/MatchmakerDetailPage"
 import BatcherDetailPage from "./pages/BatcherDetailPage"
 import DelegationPage from "./pages/DelegationPage"
+import ReputationPage from "./pages/ReputationPage"
 import SubDaosPage from "./pages/SubDaosPage"
 import CreateSubDaoProposalPage from "./pages/CreateSubDaoProposalPage"
 import MobileNotSupportedPage from "./components/MobileNotSupportedPage"
@@ -80,6 +81,7 @@ function App() {
             />
             <Route path="/stake" element={<StakePage />} />
             <Route path="/delegate" element={<DelegationPage />} />
+            <Route path="/reputation" element={<ReputationPage />} />
             <Route path="/vault" element={<VaultPage />} />
             <Route path="/treasury" element={<TreasuryPage />} />
             <Route path="/proposals" element={<ProposalsListPage />} />

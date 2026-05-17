@@ -72,6 +72,9 @@ const NavBar: React.FC = () => {
       <Button variant="ghost" onClick={() => navigate("/delegate")}>
         Delegation
       </Button>
+      <Button variant="ghost" onClick={() => navigate("/reputation")}>
+        Reputation
+      </Button>
       <Button variant="ghost" onClick={() => navigate("/vault")}>
         Vault
       </Button>
